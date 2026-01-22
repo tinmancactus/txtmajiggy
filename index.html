@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Txtmajiggy - Text Transformer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding-top: 60px;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .input-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+        }
+
+        #textInput {
+            width: 100%;
+            min-height: 120px;
+            padding: 20px;
+            font-size: 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            resize: vertical;
+            font-family: inherit;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        #textInput:focus {
+            border-color: #667eea;
+        }
+
+        .result-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        #result {
+            width: 100%;
+            min-height: 80px;
+            padding: 20px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: #f8f9fa;
+            font-family: inherit;
+            color: #333;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .copy-button {
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .status-message {
+            text-align: center;
+            color: #667eea;
+            font-size: 14px;
+            margin-top: 10px;
+            font-weight: 500;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .status-message.show {
+            opacity: 1;
+        }
+
+        .settings-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .settings-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .setting-group {
+            margin-bottom: 30px;
+        }
+
+        .setting-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .setting-label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .input-row input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-row input:focus {
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .list-item-text {
+            font-size: 14px;
+            color: #333;
+        }
+
+        .list-container {
+            margin-top: 15px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .transform-display {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .transform-arrow {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding-top: 30px;
+            }
+
+            h1 {
+                font-size: 2rem;
+                margin-bottom: 30px;
+            }
+
+            .input-section,
+            .result-section,
+            .settings-section {
+                padding: 20px;
+            }
+
+            .input-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Txtmajiggy</h1>
+
+        <div class="input-section">
+            <textarea id="textInput" placeholder="Paste or type your text here..."></textarea>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <div class="result-label">Transformed Result</div>
+            <div id="result"></div>
+            <button class="btn btn-primary copy-button" onclick="copyResult()">Copy to Clipboard</button>
+            <div class="status-message" id="statusMessage">✓ Copied to clipboard!</div>
+        </div>
+
+        <div class="settings-section">
+            <div class="settings-title">Settings</div>
+
+            <div class="setting-group">
+                <label class="setting-label">Exception Words (won't be transformed)</label>
+                <div class="input-row">
+                    <input type="text" id="exceptionInput" placeholder="e.g., BBQ, OMG, NASA">
+                    <button class="btn btn-primary" onclick="addException()">Add</button>
+                </div>
+                <div class="list-container" id="exceptionsList"></div>
+            </div>
+
+            <div class="setting-group">
+                <label class="setting-label">Custom Transforms</label>
+                <div class="input-row">
+                    <input type="text" id="transformFrom" placeholder="From (e.g., DDG)">
+                    <input type="text" id="transformTo" placeholder="To (e.g., DuckDuckGo)">
+                    <button class="btn btn-primary" onclick="addTransform()">Add</button>
+                </div>
+                <div class="list-container" id="transformsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load data from localStorage
+        let exceptions = JSON.parse(localStorage.getItem('txtmajiggy_exceptions') || '[]');
+        let transforms = JSON.parse(localStorage.getItem('txtmajiggy_transforms') || '[]');
+
+        // Initialize the app
+        function init() {
+            renderExceptions();
+            renderTransforms();
+
+            // Check for URL parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            const textParam = urlParams.get('text') || urlParams.get('q');
+            if (textParam) {
+                document.getElementById('textInput').value = textParam;
+                // Use setTimeout to ensure clipboard API is ready
+                processText();
+            }
+        }
+
+        // Process text transformation
+        function processText() {
+            const input = document.getElementById('textInput').value;
+            if (!input.trim()) {
+                document.getElementById('resultSection').classList.remove('show');
+                return;
+            }
+
+            let result = input;
+
+            // Step 1: Apply custom transforms
+            transforms.forEach(transform => {
+                const regex = new RegExp(escapeRegExp(transform.from), 'g');
+                result = result.replace(regex, transform.to);
+            });
+
+            // Step 2: Transform all caps to title case (except exceptions)
+            result = result.replace(/\b[A-Z]{2,}\b/g, (match) => {
+                // Check if this word is in exceptions
+                if (exceptions.some(exc => exc.toUpperCase() === match.toUpperCase())) {
+                    return match;
+                }
+                // Convert to title case
+                return match.charAt(0) + match.slice(1).toLowerCase();
+            });
+
+            // Display result
+            document.getElementById('result').textContent = result;
+            document.getElementById('resultSection').classList.add('show');
+
+            copyResult()
+        }
+
+        // Copy result to clipboard
+        async function copyResult() {
+            const result = document.getElementById('result').textContent;
+            try {
+                await navigator.clipboard.writeText(result);
+                showStatus();
+            } catch (err) {
+                console.error('Failed to copy to clipboard:', err);
+            }
+        }
+
+        // Show status message
+        function showStatus() {
+            const statusMsg = document.getElementById('statusMessage');
+            statusMsg.classList.add('show');
+            setTimeout(() => {
+                statusMsg.classList.remove('show');
+            }, 2000);
+        }
+
+        // Escape special regex characters
+        function escapeRegExp(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        // Add exception
+        function addException() {
+            const input = document.getElementById('exceptionInput');
+            const value = input.value.trim();
+
+            if (value && !exceptions.includes(value)) {
+                exceptions.push(value);
+                localStorage.setItem('txtmajiggy_exceptions', JSON.stringify(exceptions));
+                renderExceptions();
+                input.value = '';
+                processText(); // Re-process current text
+            }
+        }
+
+        // Remove exception
+        function removeException(index) {
+            exceptions.splice(index, 1);
+            localStorage.setItem('txtmajiggy_exceptions', JSON.stringify(exceptions));
+            renderExceptions();
+            processText(); // Re-process current text
+        }
+
+        // Render exceptions list
+        function renderExceptions() {
+            const container = document.getElementById('exceptionsList');
+
+            if (exceptions.length === 0) {
+                container.innerHTML = '<div class="empty-state">No exceptions added yet</div>';
+                return;
+            }
+
+            container.innerHTML = exceptions.map((exc, index) => `
+                <div class="list-item">
+                    <span class="list-item-text">${exc}</span>
+                    <button class="btn btn-danger" onclick="removeException(${index})">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        // Add transform
+        function addTransform() {
+            const fromInput = document.getElementById('transformFrom');
+            const toInput = document.getElementById('transformTo');
+            const from = fromInput.value.trim();
+            const to = toInput.value.trim();
+
+            if (from && to) {
+                transforms.push({ from, to });
+                localStorage.setItem('txtmajiggy_transforms', JSON.stringify(transforms));
+                renderTransforms();
+                fromInput.value = '';
+                toInput.value = '';
+                processText(); // Re-process current text
+            }
+        }
+
+        // Remove transform
+        function removeTransform(index) {
+            transforms.splice(index, 1);
+            localStorage.setItem('txtmajiggy_transforms', JSON.stringify(transforms));
+            renderTransforms();
+            processText(); // Re-process current text
+        }
+
+        // Render transforms list
+        function renderTransforms() {
+            const container = document.getElementById('transformsList');
+
+            if (transforms.length === 0) {
+                container.innerHTML = '<div class="empty-state">No custom transforms added yet</div>';
+                return;
+            }
+
+            container.innerHTML = transforms.map((transform, index) => `
+                <div class="list-item">
+                    <div class="transform-display">
+                        <span class="list-item-text">${transform.from}</span>
+                        <span class="transform-arrow">→</span>
+                        <span class="list-item-text">${transform.to}</span>
+                    </div>
+                    <button class="btn btn-danger" onclick="removeTransform(${index})">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        // Event listeners
+        document.getElementById('textInput').addEventListener('input', processText);
+        document.getElementById('exceptionInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addException();
+        });
+        document.getElementById('transformFrom').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') document.getElementById('transformTo').focus();
+        });
+        document.getElementById('transformTo').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTransform();
+        });
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+
+</html>
